@@ -48,17 +48,6 @@ export const ASSET_DEFAULT_VISIBLE = [
   'health_status',
 ] as const
 
-/** Derived / computed fields — not sortable in v1 CustomTable headers. */
-export const NON_SORTABLE_DETAIL_COLUMNS = new Set([
-  'surface_area_m2',
-  'trunk_diameter_cm',
-  'latitude',
-  'longitude',
-  'plant_height_m',
-  'crown_diameter_m',
-  'species_code',
-])
-
 export type GreenTableKind = 'area' | 'asset'
 
 export function detailColumnsFor(kind: GreenTableKind): readonly string[] {

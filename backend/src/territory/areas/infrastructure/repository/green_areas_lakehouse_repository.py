@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from datetime import date
-from typing import Any, Literal
+from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -375,8 +375,6 @@ class GreenAreasLakehouseRepository:
         clip_wkt: str | None = None,
         page: int = 1,
         page_size: int = 50,
-        sort_by: str | None = None,
-        sort_dir: Literal["asc", "desc"] = "asc",
         filters: dict[str, Any] | None = None,
     ) -> tuple[list[dict], int, bool]:
         resolutions = self._resolutions(
@@ -451,8 +449,6 @@ class GreenAreasLakehouseRepository:
             resolutions,
             page=page,
             page_size=page_size,
-            sort_by=sort_by,
-            sort_dir=sort_dir,
             filters=filters,
             area_id=area_id,
             parent_id=parent_id,

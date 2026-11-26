@@ -1,5 +1,5 @@
 /**
- * Server-side pagination, sort, applied filters and fetch for green tables.
+ * Server-side pagination, applied filters and fetch for green tables.
  * Keeps rows visible while exact totals refresh (stale-while-revalidate).
  * Filters come from applied (Cerca commit), not draft — no live debounce.
  */
@@ -52,7 +52,6 @@ export function useGreenTablePagedData({
   const [loading, setLoading] = useState(false)
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(5)
-  const [sort, setSort] = useState<[string, 'asc' | 'desc'] | null>(null)
   const [pageInput, setPageInput] = useState('1')
   const [exactTotalNonce, setExactTotalNonce] = useState(0)
   const [totalIsApproximate, setTotalIsApproximate] = useState(false)
@@ -84,15 +83,15 @@ export function useGreenTablePagedData({
   }, [baseQuery])
 
   const prevFilterKey = useRef(
-    `${appliedFiltersKey}|${String(sort)}|${String(showGreenAssets)}`,
+    `${appliedFiltersKey}|${String(showGreenAssets)}`,
   )
   const prevShowGreenAssets = useRef(showGreenAssets)
   useEffect(() => {
-    const key = `${appliedFiltersKey}|${String(sort)}|${String(showGreenAssets)}`
+    const key = `${appliedFiltersKey}|${String(showGreenAssets)}`
     if (prevFilterKey.current === key) return
     prevFilterKey.current = key
     setPage(1)
-    // Clear rows on filter/sort/kind change. Keeping prior rows when page stays 1
+    // Clear rows on filter/kind change. Keeping prior rows when page stays 1
     // made Cerca look like a no-op (stale table, no loader) especially for AND
     // filters while the request is in flight. SWR keepRows is only for exactTotalNonce.
     setPageData(null)
@@ -104,7 +103,7 @@ export function useGreenTablePagedData({
     if (prevShowGreenAssets.current !== showGreenAssets) {
       prevShowGreenAssets.current = showGreenAssets
     }
-  }, [appliedFiltersKey, sort, showGreenAssets])
+  }, [appliedFiltersKey, showGreenAssets])
 
   useEffect(() => {
     setPageInput(String(page))
@@ -139,10 +138,6 @@ export function useGreenTablePagedData({
     if (!keepRowsVisible) setLoading(true)
 
     const params: Record<string, string | number> = { page, page_size: pageSize }
-    if (sort) {
-      params['sort_by'] = sort[0]
-      params['sort_dir'] = sort[1]
-    }
     if (appliedFiltersKey !== '{}') {
       for (const [k, v] of Object.entries(activeColumnFilters)) {
         if (!v || FILTER_SCOPE_DENYLIST.has(k)) continue
@@ -243,16 +238,11 @@ export function useGreenTablePagedData({
     showGreenAssets,
     page,
     pageSize,
-    sort,
     activeColumnFilters,
     appliedFiltersKey,
     setTablePanelActive,
     exactTotalNonce,
   ])
-
-  const handleSort = useCallback((args: [string | number, 'asc' | 'desc'] | null) => {
-    setSort(args ? [String(args[0]), args[1]] : null)
-  }, [])
 
   const handlePaginationChange = useCallback((newPage: number, newPageSize: number) => {
     setPageSize(newPageSize)
@@ -290,7 +280,6 @@ export function useGreenTablePagedData({
     totalPages: pageData?.total_pages ?? 1,
     totalIsApproximate,
     rawRows: pageData?.data ?? [],
-    handleSort,
     handlePaginationChange,
     commitPageJump,
   }

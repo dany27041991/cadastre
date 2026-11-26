@@ -3,7 +3,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { NON_SORTABLE_DETAIL_COLUMNS, type GreenTableKind } from '../../lib/greenDetailColumnCatalog'
+import { type GreenTableKind } from '../../lib/greenDetailColumnCatalog'
 import {
   loadVisibleColumns,
   orderVisibleKeys,
@@ -71,10 +71,11 @@ export function useGreenTableColumns({
 
   const columns = useMemo(() => {
     const showViewAssets = dualMode && !showGreenAssets
+    // CustomTable treats missing isSortable as sortable — must force false.
     const dataColumns = orderedVisibleKeys.map((colId) => ({
       id: colId as keyof GreenTableRow & string,
       label: t(`territory.panel.detail.meta.${colId}`, { defaultValue: colId }),
-      isSortable: !NON_SORTABLE_DETAIL_COLUMNS.has(colId),
+      isSortable: false as const,
     }))
     if (onOpenDetail == null) return dataColumns
 

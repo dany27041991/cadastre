@@ -1,5 +1,5 @@
 /**
- * Server-side paginated, filtered and sorted table data for green areas and green assets.
+ * Server-side paginated and filtered table data for green areas and green assets.
  */
 import { API_URL } from '@/shared/config/map'
 import { authFetch } from '@/shared/lib/auth'
@@ -18,17 +18,13 @@ export interface GreenTablePage {
 }
 
 // ---------------------------------------------------------------------------
-// Shared filter / pagination / sort params
+// Shared filter / pagination params
 // ---------------------------------------------------------------------------
 export interface GreenTableParams {
   /** Page number (1-based). */
   page?: number
   /** Rows per page (1-500). */
   page_size?: number
-  /** Column name to sort by. */
-  sort_by?: string
-  /** Sort direction. */
-  sort_dir?: 'asc' | 'desc'
   /** Free-text search. */
   q?: string
   /** Arbitrary additional column filters (key=column, value=filter string). */
@@ -47,10 +43,8 @@ function buildTableUrl(
   const p = new URLSearchParams(territoryQuery)
   if (params.page != null) p.set('page', String(params.page))
   if (params.page_size != null) p.set('page_size', String(params.page_size))
-  if (params.sort_by) p.set('sort_by', params.sort_by)
-  if (params.sort_dir) p.set('sort_dir', params.sort_dir)
   if (params.q) p.set('q', params.q)
-  const reserved = new Set(['page', 'page_size', 'sort_by', 'sort_dir', 'q'])
+  const reserved = new Set(['page', 'page_size', 'q'])
   for (const [k, v] of Object.entries(params)) {
     if (!reserved.has(k) && v != null && v !== '') p.set(k, String(v))
   }

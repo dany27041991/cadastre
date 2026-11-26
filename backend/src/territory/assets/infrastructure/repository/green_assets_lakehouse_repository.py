@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from datetime import date
-from typing import Any, Literal
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -381,8 +381,6 @@ class GreenAssetsLakehouseRepository:
         clip_wkt: str | None = None,
         page: int = 1,
         page_size: int = 50,
-        sort_by: str | None = None,
-        sort_dir: Literal["asc", "desc"] = "asc",
         filters: dict[str, Any] | None = None,
     ) -> tuple[list[dict], int, bool]:
         return assets_table_reader.list_table_rows_paged(
@@ -400,7 +398,5 @@ class GreenAssetsLakehouseRepository:
             clip_wkt=clip_wkt,
             page=page,
             page_size=page_size,
-            sort_by=sort_by,
-            sort_dir=sort_dir,
             filters=filters,
         )

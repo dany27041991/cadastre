@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any
 
 from territory.common.infrastructure.lakehouse import silver_read
 
@@ -24,8 +24,6 @@ def list_table_rows_paged(
     clip_wkt: str | None = None,
     page: int = 1,
     page_size: int = 50,
-    sort_by: str | None = None,
-    sort_dir: Literal["asc", "desc"] = "asc",
     filters: dict[str, Any] | None = None,
 ) -> tuple[list[dict], int, bool]:
     id_allowlist: list[int] | None = None
@@ -62,7 +60,5 @@ def list_table_rows_paged(
         page_size=page_size,
         green_area_id=green_area_id,
         id_allowlist=id_allowlist,
-        sort_by=sort_by,
-        sort_dir=sort_dir,
         filters=filters,
     )

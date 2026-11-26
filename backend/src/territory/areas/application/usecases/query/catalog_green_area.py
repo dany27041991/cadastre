@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Any
 
 from core.exceptions.base import NotFoundError
 from core.logger import log_invocation
@@ -148,8 +148,6 @@ class CatalogGreenArea:
         clip_wkt: str | None = None,
         page: int = 1,
         page_size: int = 50,
-        sort_by: str | None = None,
-        sort_dir: Literal["asc", "desc"] = "asc",
         filters: dict[str, Any] | None = None,
     ) -> GreenTablePageOut:
         rows, total, total_exact = self._repository.list_table_rows_paged(
@@ -163,8 +161,6 @@ class CatalogGreenArea:
             clip_wkt=clip_wkt,
             page=page,
             page_size=page_size,
-            sort_by=sort_by,
-            sort_dir=sort_dir,
             filters=filters,
         )
         if rows:

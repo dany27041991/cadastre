@@ -20,8 +20,6 @@ def list_areas_table(
     *,
     page: int,
     page_size: int,
-    sort_by: str | None = None,
-    sort_dir: str = "asc",
     filters: dict[str, Any] | None = None,
     area_id: int | None = None,
     parent_id: int | None = None,
@@ -79,8 +77,6 @@ def list_areas_table(
         where.append("parent_id IS NULL")
     where.extend(area_filter_where(filters))
     where_sql = " AND ".join(where)
-    order_col = sort_by if sort_by in {"id", "name", "level", "survey_date"} else "id"
-    order_dir = "DESC" if sort_dir.lower() == "desc" else "ASC"
     offset = max(0, (page - 1) * page_size)
     select_cols = (
         "id, region_id, province_id, municipality_id, parent_id, level, name, "
@@ -140,8 +136,8 @@ def list_areas_table(
             scoped,
             where_sql=where_sql,
             select_cols=select_cols,
-            order_col=order_col,
-            order_dir=order_dir,
+            order_col="id",
+            order_dir="ASC",
             offset=offset,
             page_size=page_size,
             stub="areas",
@@ -168,7 +164,7 @@ def list_areas_table(
                 SELECT {select_cols}
                 FROM read_parquet([{files_sql}], union_by_name=true)
                 WHERE {where_sql}
-                ORDER BY {order_col} {order_dir}
+                ORDER BY id ASC
                 LIMIT {int(page_size)} OFFSET {int(offset)}
                 """
             ).fetchall()

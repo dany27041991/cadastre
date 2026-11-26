@@ -21,8 +21,6 @@ export const FILTER_SCOPE_DENYLIST: ReadonlySet<string> = new Set([
   'format',
   'page',
   'page_size',
-  'sort_by',
-  'sort_dir',
 ])
 
 /** Prefix for area filters on asset /viewport (BE collect_prefixed_filters). */

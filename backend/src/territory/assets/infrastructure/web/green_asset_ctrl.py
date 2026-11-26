@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 from datetime import date
-from typing import Literal
-
 import geobuf
 
 from fastapi import APIRouter, HTTPException, Query, Request
@@ -169,12 +167,10 @@ def get_green_assets_table(
     clip_wkt: str | None = Query(None, description="EPSG:4326 POLYGON/MULTIPOLYGON WKT clip"),
     page: int = Query(1, ge=1),
     page_size: int = Query(50, ge=1, le=500),
-    sort_by: str | None = None,
-    sort_dir: Literal["asc", "desc"] = "asc",
     date_from: date = _DATE_FROM,
     date_to: date = _DATE_TO,
 ) -> GreenTablePageOut:
-    """Paginated, filtered and sorted green-assets table (no geometry).
+    """Paginated, filtered green-assets table (no geometry).
 
     Uses ``ASSET_FILTER_KEYS`` via ``collect_filters`` (same as viewport) so range
     ends like ``survey_date_from``/``to`` and ``*_min``/``*_max`` are not dropped.
@@ -183,10 +179,7 @@ def get_green_assets_table(
     # National (unscoped) table is allowed: lakehouse resolves all ingest prefixes
     # in the date window and DuckDB paginates. Concurrent viewport+table can be
     # heavy at full Italy scale — callers use small page_size from the FE.
-    import time as _time_tbl
-
-    _t_tbl = _time_tbl.monotonic()
-    _page = _uc(date_from, date_to).list_green_assets_table_paged(
+    return _uc(date_from, date_to).list_green_assets_table_paged(
         region_id,
         municipality_id,
         province_id=province_id,
@@ -195,12 +188,8 @@ def get_green_assets_table(
         clip_wkt=_clip_wkt_or_400(clip_wkt),
         page=page,
         page_size=page_size,
-        sort_by=sort_by,
-        sort_dir=sort_dir,
         filters=filters or None,
     )
-    _ms_tbl = int((_time_tbl.monotonic() - _t_tbl) * 1000)
-    return _page
 
 # After static paths (viewport/table): otherwise {asset_id} steals those segments → 422.
 @router.get("/green-assets/{asset_id}", response_model=GreenDetailOut)

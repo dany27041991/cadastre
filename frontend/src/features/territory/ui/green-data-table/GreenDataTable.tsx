@@ -1,9 +1,8 @@
 /**
  * Server-side paginated table for green areas and green assets.
  *
- * All filtering, sorting and pagination happen on the backend:
+ * Filtering and pagination happen on the backend:
  *  - page / pageSize  → LIMIT / OFFSET
- *  - sort             → ORDER BY (whitelisted on server)
  *  - columnFilters    → per-catalog-key AND filters (ILIKE / exact)
  */
 import './green-data-table.css'
@@ -76,7 +75,6 @@ export function GreenDataTable({
     totalPages,
     totalIsApproximate,
     rawRows,
-    handleSort,
     handlePaginationChange,
     commitPageJump,
   } = useGreenTablePagedData({
@@ -212,7 +210,6 @@ export function GreenDataTable({
             cellClassName="f1-body-sm"
             columns={columns}
             rows={tableRows}
-            handleSort={handleSort}
             pagination
             paginationOptions={[Math.min(page, totalPages), pageSize, total]}
             handlePaginationChange={handlePaginationChange}

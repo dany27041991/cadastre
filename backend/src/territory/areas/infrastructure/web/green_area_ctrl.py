@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 from datetime import date
-from typing import Literal
-
 import geobuf
 
 from fastapi import APIRouter, HTTPException, Query, Request
@@ -145,12 +143,10 @@ def get_green_areas_table(
     clip_wkt: str | None = Query(None, description="EPSG:4326 POLYGON/MULTIPOLYGON WKT clip"),
     page: int = Query(1, ge=1),
     page_size: int = Query(50, ge=1, le=500),
-    sort_by: str | None = None,
-    sort_dir: Literal["asc", "desc"] = "asc",
     date_from: date = _DATE_FROM,
     date_to: date = _DATE_TO,
 ) -> GreenTablePageOut:
-    """Paginated, filtered and sorted green-areas table (no geometry).
+    """Paginated, filtered green-areas table (no geometry).
 
     Attribute filters use the same product keys as /viewport (``AREA_FILTER_KEYS``),
     including range ends ``survey_date_from``/``to`` and ``surface_area_m2_min``/``max``.
@@ -159,10 +155,7 @@ def get_green_areas_table(
     """
     filters = collect_filters(request.query_params, AREA_FILTER_KEYS)
     # National (unscoped) table is allowed — same rationale as green-assets/table.
-    import time as _time_tbl
-
-    _t_tbl = _time_tbl.monotonic()
-    out = _uc(date_from, date_to).list_green_areas_table_paged(
+    return _uc(date_from, date_to).list_green_areas_table_paged(
         region_id,
         province_id,
         municipality_id,
@@ -173,12 +166,8 @@ def get_green_areas_table(
         clip_wkt=_clip_wkt_or_400(clip_wkt),
         page=page,
         page_size=page_size,
-        sort_by=sort_by,
-        sort_dir=sort_dir,
         filters=filters or None,
     )
-    _ms_tbl = int((_time_tbl.monotonic() - _t_tbl) * 1000)
-    return out
 
 # After static paths (viewport/table): otherwise {area_id} steals those segments → 422.
 @router.get("/green-areas/{area_id}", response_model=GreenDetailOut)
